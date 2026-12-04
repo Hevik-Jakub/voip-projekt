@@ -34,9 +34,11 @@ Tento komplexní scénář byl úspěšně implementován a otestován ve všech
 ### A. Repozitář a commit historie
 - Git repozitář obsahuje historii commitů napříč 10.–13. týdnem.
 
-### B. Výpisy z Asterisk CLI (Logy)
-- **Stav ZAVŘENO (Mimo pracovní dobu):** Viz [`docs/logs/test_call_closed.log`](docs/logs/test_call_closed.log)
-- **Stav OTEVŘENO + RTP přenos:** Viz [`docs/logs/test_call_open_rtp.log`](docs/logs/test_call_open_rtp.log)
+- [`docs/logs/test_all_open_noanswer.log`](docs/logs/test_all_open_noanswer.log):
+  stav OTEVŘENO, nikdo na lince 101 nezvedl. V logu jsou za sebou hovory na
+  200 (conf), 210 (AEL) a 220 (Lua). Každý projde frontou (30 s) a skončí
+  hláškou tt-monkeys a voicemailem. První řádky logu obsahují omylem vytočený
+  hovor z linky 101, který nemá na test vliv.
 
 ### C. Demo video
 - Odkaz na demo video (2–3 minuty): *[Bude doplněno před odevzdáním]*
