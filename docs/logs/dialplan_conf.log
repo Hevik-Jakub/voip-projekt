@@ -1,0 +1,13 @@
+[ Context 'time-routing-conf' created by 'pbx_config' ]
+  '200' =>          1. NoOp(--- CONF: Kontrola casu - fronta - schranka ---) [extensions.conf:31]
+                    2. GotoIf($["${FORCE_CLOSED}"="1"]?closed)    [extensions.conf:32]
+                    3. GotoIfTime(08:00-16:00,mon-fri,*,*?open:closed) [extensions.conf:33]
+     [open]         4. NoOp(--- CONF: OTEVRENO - vstup do fronty ---) [extensions.conf:35]
+                    5. Queue(recepce_fronta,t,,,30)               [extensions.conf:36]
+                    6. GotoIf($["${QUEUESTATUS}"=""]?end)         [extensions.conf:39]
+     [closed]       7. NoOp(--- CONF: ZAVRENO nebo nikdo nezvedl - Voicemail ---) [extensions.conf:41]
+                    8. Playback(tt-monkeys)                       [extensions.conf:42]
+                    9. VoiceMail(101@default,s)                   [extensions.conf:43]
+     [end]          10. Hangup()                                  [extensions.conf:44]
+
+-= 1 extension (10 priorities) in 1 context. =-

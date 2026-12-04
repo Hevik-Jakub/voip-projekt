@@ -1,0 +1,38 @@
+[0mAsterisk 22.5.2~dfsg+~cs6.15.60671435-1, Copyright (C) 1999 - 2025, Sangoma Technologies Corporation and others.
+Created by Mark Spencer <markster@digium.com>
+Asterisk comes with ABSOLUTELY NO WARRANTY; type 'core show warranty' for details.
+This is free software, with components licensed under the GNU General Public
+License version 2 and other licenses; you are welcome to redistribute it under
+certain conditions. Type 'core show license' for details.
+=========================================================================
+[0m[0m[0KConnected to Asterisk 22.5.2~dfsg+~cs6.15.60671435-1 currently running on ROGFlowX16 (pid = 940)
+[1;30m    -- [0mExecuting [200@time-routing:1] [1;36mGoto[0m("[1;35mPJSIP/102-0000002c[0m", "[1;35mtime-routing-conf,200,1[0m") in new stack
+[1;30m    -- [0mGoto (time-routing-conf,200,1)
+[0K[1;30m    -- [0mExecuting [200@time-routing-conf:1] [1;36mNoOp[0m("[1;35mPJSIP/102-0000002c[0m", "[1;35m--- CONF: Kontrola casu - fronta - schranka ---[0m") in new stack
+[0K[1;30m    -- [0mExecuting [200@time-routing-conf:2] [1;36mGotoIf[0m("[1;35mPJSIP/102-0000002c[0m", "[1;35m0?closed[0m") in new stack
+[1;30m    -- [0mExecuting [200@time-routing-conf:3] [1;36mGotoIfTime[0m("[1;35mPJSIP/102-0000002c[0m", "[1;35m08:00-16:00,mon-fri,*,*?open:closed[0m") in new stack
+[1;30m    -- [0mGoto (time-routing-conf,200,4)
+[1;30m    -- [0mExecuting [200@time-routing-conf:4] [1;36mNoOp[0m("[1;35mPJSIP/102-0000002c[0m", "[1;35m--- CONF: OTEVRENO - vstup do fronty ---[0m") in new stack
+[1;30m    -- [0mExecuting [200@time-routing-conf:5] [1;36mQueue[0m("[1;35mPJSIP/102-0000002c[0m", "[1;35mrecepce_fronta,t,,,30[0m") in new stack
+[0K[1;30m    -- [0mStarted music on hold, class 'default', on channel 'PJSIP/102-0000002c'
+[0K[1;30m    -- [0mCalled PJSIP/101
+[1;30m    -- [0mPJSIP/101-0000002d connected line has changed. Saving it until answer for PJSIP/102-0000002c
+[0K[1;30m    -- [0mPJSIP/101-0000002d is ringing
+[0K[1;30m    -- [0mNobody picked up in 15000 ms
+[0K[1;30m    -- [0mCalled PJSIP/101
+[1;30m    -- [0mPJSIP/101-0000002e connected line has changed. Saving it until answer for PJSIP/102-0000002c
+[0K[1;30m    -- [0mPJSIP/101-0000002e is ringing
+[0K[1;30m    -- [0mNobody picked up in 10000 ms
+[0K[1;30m    -- [0mStopped music on hold on PJSIP/102-0000002c
+[0K[1;30m    -- [0mExecuting [200@time-routing-conf:6] [1;36mGotoIf[0m("[1;35mPJSIP/102-0000002c[0m", "[1;35m0?end[0m") in new stack
+[1;30m    -- [0mExecuting [200@time-routing-conf:7] [1;36mNoOp[0m("[1;35mPJSIP/102-0000002c[0m", "[1;35m--- CONF: ZAVRENO nebo nikdo nezvedl - Voicemail ---[0m") in new stack
+[1;30m    -- [0mExecuting [200@time-routing-conf:8] [1;36mPlayback[0m("[1;35mPJSIP/102-0000002c[0m", "[1;35mtt-monkeys[0m") in new stack
+[0K[1;30m       > [0m0x7a8bc40b0f00 -- Strict RTP learning after remote address set to: 172.23.112.1:53511
+[0K[1;30m       > [0m0x7a8bc40b0f00 -- Strict RTP switching to RTP target address 172.23.112.1:53511 as source
+[0K[1;30m    -- [0m<PJSIP/102-0000002c> Playing 'tt-monkeys.slin' (language 'en')
+[0K[1;30m       > [0m0x7a8bc40b0f00 -- Strict RTP learning complete - Locking on source address 172.23.112.1:53511
+[0K[1;30m    -- [0mExecuting [200@time-routing-conf:9] [1;36mVoiceMail[0m("[1;35mPJSIP/102-0000002c[0m", "[1;35m101@default,s[0m") in new stack
+[0K[1;30m    -- [0m<PJSIP/102-0000002c> Playing 'beep.slin' (language 'en')
+[0K[1;30m    -- [0mRecording the message
+[0K[1;30m    -- [0mUser hung up
+[0K[1;30m  == [0mSpawn extension (time-routing-conf, 200, 9) exited non-zero on 'PJSIP/102-0000002c'
