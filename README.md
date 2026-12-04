@@ -250,6 +250,39 @@ Výsledky kontrolních příkazů nad logy (`grep -c`):
 
 [Demo video – přehrát v prohlížeči](https://hevik-jakub.github.io/voip-projekt/docs/demo_video.mp4) · [stáhnout](https://github.com/Hevik-Jakub/voip-projekt/raw/main/docs/demo_video.mp4)
 
+### 5.5 Ukázky z logů (výřezy)
+
+**conf, OTEVŘENO, nikdo nezvedl** (`test_conf_open_noanswer.log`, hovor na 200):
+
+```
+Executing [200@time-routing-conf:2] GotoIf("PJSIP/102-0000002c", "0?closed")
+Executing [200@time-routing-conf:3] GotoIfTime("PJSIP/102-0000002c", "08:00-16:00,mon-fri,*,*?open:closed")
+Executing [200@time-routing-conf:5] Queue("PJSIP/102-0000002c", "recepce_fronta,t,,,30")
+Called PJSIP/101
+Nobody picked up in 15000 ms
+Called PJSIP/101
+Nobody picked up in 10000 ms
+Executing [200@time-routing-conf:6] GotoIf("PJSIP/102-0000002c", "0?end")
+Executing [200@time-routing-conf:8] Playback("PJSIP/102-0000002c", "tt-monkeys")
+Executing [200@time-routing-conf:9] VoiceMail("PJSIP/102-0000002c", "101@default,s")
+Recording the message
+```
+
+Podmínka `FORCE_CLOSED` je 0, `GotoIfTime` vyhodnotí otevřeno, hovor jde do fronty. Nikdo nezvedne, `QUEUESTATUS` není prázdný, takže se přehraje hláška a spustí voicemail.
+
+**Lua, OTEVŘENO, nikdo nezvedl** (`test_lua_open_noanswer.log`, hovor na 220):
+
+```
+Executing [200@time-routing-lua:1] queue("PJSIP/102-00000032", "recepce_fronta,t,,,30")
+Nobody picked up in 15000 ms
+Nobody picked up in 10000 ms
+Executing [200@time-routing-lua:1] playback("PJSIP/102-00000032", "tt-monkeys")
+Executing [200@time-routing-lua:1] voicemail("PJSIP/102-00000032", "101@default,s")
+Recording the message
+```
+
+U Lua je každá aplikace v logu jako priorita 1 (`[200@time-routing-lua:1]`), u conf se čísla priorit zvyšují.
+
 ## 6. Vlastní názor a přínos
 
 * **Který jazyk se mi psal nejlépe a proč:** Nejpřehledněji se mi psal dialplan v **AEL (`extensions.ael`)**. V klasickém `extensions.conf` se větvení dělá přes návěští a příkazy `Goto`, v AEL se používají bloky se složenými závorkami a podmínka `ifTime`. Tím je větvení hovoru (otevřeno vs. zavřeno) čitelnější. Nevýhodou je, že kompilátor AEL vygeneruje vlastní priority (15 místo 10), takže výpis v CLI nesedí na zdroj řádek po řádku.
