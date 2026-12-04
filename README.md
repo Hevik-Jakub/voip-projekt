@@ -250,13 +250,11 @@ DOPLŇ ODKAZ NA VIDEO (max. 3 minuty).
 
 ## 6. Vlastní názor a přínos
 
-*(Koncept — uprav vlastními slovy podle toho, jak to vidíš ty.)*
-
-- Pro jednoduchou logiku jako je tato je nejpřímočařejší **`extensions.conf`**: žádné závislosti a výpis dialplanu odpovídá zdroji. Při složitějším větvení ale roste množství návěští a skoků.
-- **AEL** je čitelnější díky blokům a `if`/`ifTime`. Je ale nutné počítat s tím, že kompilátor generuje vlastní priority (15 místo 10), takže výpis v CLI nesedí na zdroj řádek po řádku.
-- **Lua** nabízí nejvíc volnosti (vlastní funkce, běžný jazyk), ale hůř se ladí: `dialplan show` funkce nevypíše a v logu je každá aplikace jako priorita 1. Vyžaduje také modul `pbx_lua` a `switch => Lua`.
-- Praktickým přínosem projektu je **testovací přepínač `FORCE_CLOSED`**, který umožňuje ověřit větev ZAVŘENO bez úpravy souborů a bez čekání na konec pracovní doby, a **dispatcher** (200/210/220), který dovoluje porovnat všechny tři implementace na stejné ústředně.
-- Při práci se ukázalo, že kontexty musí být oddělené: společný kontext vedl k chybám `already in use` a k promíchanému výpisu dialplanu.
+* **Který jazyk se mi psal nejlépe a proč:** Nejpřehledněji se mi psal dialplan v **AEL (`extensions.ael`)**. V klasickém `extensions.conf` se větvení dělá přes návěští a příkazy `Goto`, v AEL se používají bloky se složenými závorkami a podmínka `ifTime`. Tím je větvení hovoru (otevřeno vs. zavřeno) čitelnější. Nevýhodou je, že kompilátor AEL vygeneruje vlastní priority (15 místo 10), takže výpis v CLI nesedí na zdroj řádek po řádku.
+* **Co mě v kterém jazyce zaskočilo:** V `extensions.conf` mě zaskočilo, že se větvení řeší skoky na návěští a že je potřeba větve explicitně ukončovat (`Goto`, `Hangup`), jinak hovor pokračuje do další části. U alternativních formátů mě překvapilo, že se s `extensions.conf` snadno kryjí: když měly všechny tři implementace stejný kontext a extension 200, Asterisk při načtení hlásil `already in use` a výpis dialplanu míchal řádky z různých souborů. Pomohlo oddělit kontexty (`time-routing-conf`, `-ael`, `-lua`) a hovory rozdělit podle čísla (200 / 210 / 220).
+* **Jakou chybu jsem musel opravovat:** V souboru `pjsip.conf` v repozitáři byly dva parametry slepené do jednoho řádku (`force_rport=yesaors=aor-template`), což jsem opravil rozdělením na dva řádky. Při testování hlasové schránky se zpočátku nahrávalo jen ticho. Příčinou bylo softwarové potlačení šumu v klientovi ve Windows, které blokovalo vstup z mikrofonu. Po jeho vypnutí se zpráva nahrála.
+* **Který jazyk bych zvolil pro větší ústřednu:** Pro rozsáhlejší ústřednu bych zvolil **Lua (`extensions.lua` / `pbx_lua`)**. Jde o plnohodnotný skriptovací jazyk, takže umožňuje čistší práci s proměnnými, cykly a vlastními funkcemi a jde v něm psát složitější logiku (například ověřování volajících proti externímu systému přes knihovny Lua nebo funkci `CURL()`). Za cenu je ale horší ladění: `dialplan show` funkce nevypíše a v logu je každá aplikace jako priorita 1. Pro krátkou logiku, jako je tato, je naopak nejpřímočařejší `extensions.conf`.
+* **Praktický přínos projektu:** Testovací přepínač **`FORCE_CLOSED`** umožňuje ověřit větev ZAVŘENO bez úpravy souborů a bez čekání na konec pracovní doby. Dispatcher (200 / 210 / 220) umožňuje porovnat všechny tři implementace na stejné ústředně.
 
 ## 7. Závěr
 
