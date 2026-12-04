@@ -20,7 +20,7 @@ extensions = {
         ["200"] = function(context, extension)
             app.noop("--- LUA: Kontrola casu - fronta - schranka ---")
 
-            -- Testovací přepínač: core set global FORCE_CLOSED 1
+            -- Testovací přepínač: dialplan set global FORCE_CLOSED 1
             local forced = channel.FORCE_CLOSED:get()
 
             if forced ~= "1" and is_open() then

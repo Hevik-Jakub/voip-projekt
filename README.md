@@ -65,8 +65,8 @@ V první verzi projektu měly všechny tři implementace stejný kontext `time-r
 Proměnná `FORCE_CLOSED` je testovací přepínač pro všechny tři implementace. Vynutí stav ZAVŘENO bez úpravy souborů:
 
 ```
-core set global FORCE_CLOSED 1
-core set global FORCE_CLOSED 0
+dialplan set global FORCE_CLOSED 1
+dialplan set global FORCE_CLOSED 0
 ```
 
 Fronta (`queues.conf`) používá strategii `ringall` a člena `PJSIP/101`. Z logu je vidět, že 30 s vzniká jako dva pokusy o vyzvánění (15 s a 10 s) s krátkou pauzou mezi nimi.

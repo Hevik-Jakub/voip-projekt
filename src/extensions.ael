@@ -7,7 +7,7 @@ context time-routing-ael {
     200 => {
         NoOp(--- AEL: Kontrola casu - fronta - schranka ---);
 
-        // Testovací přepínač: core set global FORCE_CLOSED 1
+        // Testovací přepínač: dialplan set global FORCE_CLOSED 1
         if ("${FORCE_CLOSED}" != "1") {
             ifTime (08:00-16:00|mon-fri|*|*) {
                 NoOp(--- AEL: OTEVRENO - vstup do fronty ---);
