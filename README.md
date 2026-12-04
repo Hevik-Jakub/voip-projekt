@@ -248,7 +248,7 @@ Výsledky kontrolních příkazů nad logy (`grep -c`):
 
 ### 5.4 Demo video
 
-[Demo video (soubor v repozitáři, MP4)](docs/demo_video.mp4)
+[Demo video – přehrát v prohlížeči](https://hevik-jakub.github.io/voip-projekt/docs/demo_video.mp4) · [stáhnout](https://github.com/Hevik-Jakub/voip-projekt/raw/main/docs/demo_video.mp4)
 
 ## 6. Vlastní názor a přínos
 
