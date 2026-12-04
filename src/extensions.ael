@@ -1,18 +1,28 @@
-context time-routing {
+// ============================================================
+// Implementace 2: AEL
+// Volá se z extensions.conf přes: 210 -> Goto(time-routing-ael,200,1)
+// Kontext má vlastní název, aby se nekryl s extensions.conf.
+// ============================================================
+context time-routing-ael {
     200 => {
-        NoOp(--- Kontrola casu, fronty a schranky (AEL) ---);
-        ifTime(08:00-16:00|mon-fri|*|*) {
-            NoOp(--- OTEVRENO: Vstup do fronty ---);
-            Queue(recepce_fronta,t,,,30);
-            // Pokud fronta vyprší, skočíme automaticky dál do schránky
-            goto closed;
-        } else {
-            catch closed {
-                NoOp(--- ZAVRENO: Voicemail ---);
-                Playback(tt-monkeys);
-                VoiceMail(101@default,u);
-                Hangup();
+        NoOp(--- AEL: Kontrola casu - fronta - schranka ---);
+
+        // Testovací přepínač: core set global FORCE_CLOSED 1
+        if ("${FORCE_CLOSED}" != "1") {
+            ifTime (08:00-16:00|mon-fri|*|*) {
+                NoOp(--- AEL: OTEVRENO - vstup do fronty ---);
+                Queue(recepce_fronta,t,,,30);
+                // Po vyřízeném hovoru je QUEUESTATUS prázdný -> pouze zavěsit
+                if ("${QUEUESTATUS}" = "") {
+                    Hangup();
+                }
             }
         }
+
+        // ZAVŘENO nebo nikdo nezvedl: hláška + hlasová schránka
+        NoOp(--- AEL: ZAVRENO nebo nikdo nezvedl - Voicemail ---);
+        Playback(tt-monkeys);
+        VoiceMail(101@default,s);
+        Hangup();
     }
 }
