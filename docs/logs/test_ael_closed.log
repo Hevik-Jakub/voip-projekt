@@ -1,0 +1,25 @@
+[0mAsterisk 22.5.2~dfsg+~cs6.15.60671435-1, Copyright (C) 1999 - 2025, Sangoma Technologies Corporation and others.
+Created by Mark Spencer <markster@digium.com>
+Asterisk comes with ABSOLUTELY NO WARRANTY; type 'core show warranty' for details.
+This is free software, with components licensed under the GNU General Public
+License version 2 and other licenses; you are welcome to redistribute it under
+certain conditions. Type 'core show license' for details.
+=========================================================================
+[0m[0m[0KConnected to Asterisk 22.5.2~dfsg+~cs6.15.60671435-1 currently running on ROGFlowX16 (pid = 940)
+[1;30m    -- [0mExecuting [210@time-routing:1] [1;36mGoto[0m("[1;35mPJSIP/102-0000003c[0m", "[1;35mtime-routing-ael,200,1[0m") in new stack
+[1;30m    -- [0mGoto (time-routing-ael,200,1)
+[1;30m    -- [0mExecuting [200@time-routing-ael:1] [1;36mNoOp[0m("[1;35mPJSIP/102-0000003c[0m", "[1;35m--- AEL: Kontrola casu - fronta - schranka ---[0m") in new stack
+[0K[1;30m    -- [0mExecuting [200@time-routing-ael:2] [1;36mGotoIf[0m("[1;35mPJSIP/102-0000003c[0m", "[1;35m0?3:11[0m") in new stack
+[1;30m    -- [0mGoto (time-routing-ael,200,11)
+[1;30m    -- [0mExecuting [200@time-routing-ael:11] [1;36mNoOp[0m("[1;35mPJSIP/102-0000003c[0m", "[1;35mFinish if_time-routing-ael_1[0m") in new stack
+[0K[1;30m    -- [0mExecuting [200@time-routing-ael:12] [1;36mNoOp[0m("[1;35mPJSIP/102-0000003c[0m", "[1;35m--- AEL: ZAVRENO nebo nikdo nezvedl - Voicemail ---[0m") in new stack
+[1;30m    -- [0mExecuting [200@time-routing-ael:13] [1;36mPlayback[0m("[1;35mPJSIP/102-0000003c[0m", "[1;35mtt-monkeys[0m") in new stack
+[0K[1;30m       > [0m0x7a8bc40b0f00 -- Strict RTP learning after remote address set to: 172.23.112.1:59477
+[0K[1;30m       > [0m0x7a8bc40b0f00 -- Strict RTP switching to RTP target address 172.23.112.1:59477 as source
+[0K[1;30m    -- [0m<PJSIP/102-0000003c> Playing 'tt-monkeys.slin' (language 'en')
+[0K[1;30m       > [0m0x7a8bc40b0f00 -- Strict RTP learning complete - Locking on source address 172.23.112.1:59477
+[0K[1;30m    -- [0mExecuting [200@time-routing-ael:14] [1;36mVoiceMail[0m("[1;35mPJSIP/102-0000003c[0m", "[1;35m101@default,s[0m") in new stack
+[0K[1;30m    -- [0m<PJSIP/102-0000003c> Playing 'beep.slin' (language 'en')
+[0K[1;30m    -- [0mRecording the message
+[0K[1;30m    -- [0mUser hung up
+[0K[1;30m  == [0mSpawn extension (time-routing-ael, 200, 14) exited non-zero on 'PJSIP/102-0000003c'
