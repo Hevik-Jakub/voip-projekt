@@ -1,0 +1,30 @@
+[0mAsterisk 22.5.2~dfsg+~cs6.15.60671435-1, Copyright (C) 1999 - 2025, Sangoma Technologies Corporation and others.
+Created by Mark Spencer <markster@digium.com>
+Asterisk comes with ABSOLUTELY NO WARRANTY; type 'core show warranty' for details.
+This is free software, with components licensed under the GNU General Public
+License version 2 and other licenses; you are welcome to redistribute it under
+certain conditions. Type 'core show license' for details.
+=========================================================================
+[0m[0m[0KConnected to Asterisk 22.5.2~dfsg+~cs6.15.60671435-1 currently running on ROGFlowX16 (pid = 940)
+[1;30m    -- [0mExecuting [220@time-routing:1] [1;36mGoto[0m("[1;35mPJSIP/102-00000039[0m", "[1;35mtime-routing-lua,200,1[0m") in new stack
+[1;30m    -- [0mGoto (time-routing-lua,200,1)
+[0K[1;30m    -- [0mExecuting [200@time-routing-lua:1] [1;36mnoop[0m("[1;35mPJSIP/102-00000039[0m", "[1;35m--- LUA: Kontrola casu - fronta - schranka ---[0m")
+[0K[1;30m    -- [0mExecuting [200@time-routing-lua:1] [1;36mnoop[0m("[1;35mPJSIP/102-00000039[0m", "[1;35m--- LUA: OTEVRENO - vstup do fronty ---[0m")
+[0K[1;30m    -- [0mExecuting [200@time-routing-lua:1] [1;36mqueue[0m("[1;35mPJSIP/102-00000039[0m", "[1;35mrecepce_fronta,t,,,30[0m")
+[0K[1;30m    -- [0mStarted music on hold, class 'default', on channel 'PJSIP/102-00000039'
+[0K[1;30m    -- [0mCalled PJSIP/101
+[1;30m    -- [0mPJSIP/101-0000003a connected line has changed. Saving it until answer for PJSIP/102-00000039
+[0K[1;30m    -- [0mPJSIP/101-0000003a is ringing
+[0K[1;30m       > [0m0x7a8bc405be50 -- Strict RTP learning after remote address set to: 172.23.112.1:53018
+[0K[1;30m    -- [0mPJSIP/101-0000003a answered PJSIP/102-00000039
+[0K[1;30m    -- [0mStopped music on hold on PJSIP/102-00000039
+[0K[1;30m       > [0m0x7a8bc40b0f00 -- Strict RTP learning after remote address set to: 172.23.112.1:53016
+[0K[1;30m    -- [0mChannel PJSIP/101-0000003a joined 'simple_bridge' basic-bridge <35435e2d-c8c3-4dda-b6d7-a354ddfe6077>
+[0K[1;30m    -- [0mChannel PJSIP/102-00000039 joined 'simple_bridge' basic-bridge <35435e2d-c8c3-4dda-b6d7-a354ddfe6077>
+[0K[1;30m       > [0m0x7a8bc40b0f00 -- Strict RTP switching to RTP target address 172.23.112.1:53016 as source
+[0K[1;30m       > [0m0x7a8bc405be50 -- Strict RTP switching to RTP target address 172.23.112.1:53018 as source
+[0K[1;30m       > [0m0x7a8bc405be50 -- Strict RTP learning complete - Locking on source address 172.23.112.1:53018
+[0K[1;30m       > [0m0x7a8bc40b0f00 -- Strict RTP learning complete - Locking on source address 172.23.112.1:53016
+[0K[1;30m    -- [0mChannel PJSIP/101-0000003a left 'simple_bridge' basic-bridge <35435e2d-c8c3-4dda-b6d7-a354ddfe6077>
+[1;30m    -- [0mChannel PJSIP/102-00000039 left 'simple_bridge' basic-bridge <35435e2d-c8c3-4dda-b6d7-a354ddfe6077>
+[0K[1;30m  == [0mSpawn extension (time-routing-lua, 200, 1) exited non-zero on 'PJSIP/102-00000039'
