@@ -40,10 +40,14 @@ Aktuální stav podpory jednotlivých jazyků ve zvolené verzi Asterisku je vž
 ## 3. Podrobný popis řešené varianty
 
 ### 3.0 Přidělená varianta
-
-**Přidělená varianta: DOPLŇ (podle e-mailu od vyučujícího).**
-
-Funkce je implementována ve všech třech jazycích a porovnána. Zbylé dvě části scénáře (fronta, voicemail) jsou součástí stejného dialplanu, aby šlo porovnat celý průchod hovoru.
+Zadání tématu č. 10 jsem konzultoval s vyučujícím. Mám implementovat a porovnat
+**všechny tři funkce dialplanu** ve všech třech jazycích (`extensions.conf`,
+`extensions.ael`, `extensions.lua`):
+1. časově podmíněné směrování,
+2. logiku fronty,
+3. napojení na voicemail.
+Všechny tři funkce jsou součástí jednoho scénáře (kapitola 3.4), takže se dají porovnat
+na stejném průchodu hovoru.
 
 ### 3.1 Prostředí
 
