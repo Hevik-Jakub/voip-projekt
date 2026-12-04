@@ -1,145 +1,161 @@
-# T1 – Asterisk v Dockeru, registrace SIP telefonu, první hovor
+# Srovnání dialplanu `extensions.conf` / `.ael` / `.lua` — časové směrování, fronta a voicemail
 
-## Cíl
-Spustit SIP ústřednu (Asterisk 22) v kontejneru, zaregistrovat dva telefony a uskutečnit hovor.
-Naučit se číst SIP signalizaci (`sngrep`, Wireshark).
+*VoIP I, semestrální projekt, téma č. 10 — FEI VŠB-TU Ostrava*
+*Autor: glu0025*
 
-```mermaid
-graph LR
-    SW["Softphone<br/>(Linphone/Zoiper)<br/>endpoint 1001"] <-->|SIP/RTP UDP| VM
-    HW["HW telefon<br/>endpoint 1002"] <-->|SIP/RTP UDP| VM
-    subgraph VM["VM 10.100.0.XX (ens160)"]
-        D["Docker: asterisk<br/>network_mode: host"]
-    end
+## 1. Úvod
+
+Projekt porovnává tři způsoby zápisu dialplanu v Asterisku: klasický `extensions.conf`, jazyk AEL (`extensions.ael`) a skriptování v Lua (`extensions.lua`, modul `pbx_lua`). Ve všech třech je implementována stejná funkce firemní ústředny:
+
+1. **Časově podmíněné směrování**: pracovní doba Po–Pá 08:00–16:00.
+2. **Logika fronty**: v pracovní době hovor vstoupí do fronty `recepce_fronta` (max. 30 s).
+3. **Napojení na voicemail**: mimo pracovní dobu, nebo když nikdo frontu nezvedne, se přehraje hláška a hovor jde do hlasové schránky linky 101.
+
+Díky shodné funkci jde jazyky porovnat na stejném chování.
+
+## 2. Současný stav problematiky
+
+Asterisk umožňuje zapsat dialplan více způsoby:
+
+- **`extensions.conf`**: nejrozšířenější formát. Každý řádek je jedna *priorita*, větvení se dělá přes návěští a aplikace `Goto`, `GotoIf`, `GotoIfTime`.
+- **`extensions.ael`**: strukturovaný jazyk s bloky `{ }`, podmínkami `if` / `ifTime` a vlastním kompilátorem (`pbx_ael`), který zápis převádí na priority.
+- **`extensions.lua`**: dialplan jako skript. Modul `pbx_lua` se připojuje přes `switch => Lua` a každá extension je Lua funkce, ve které lze používat plnohodnotné programování (`os.date`, `if`, funkce).
+
+Aktuální stav podpory jednotlivých jazyků ve zvolené verzi Asterisku je vždy dobré ověřit v dokumentaci (viz reference).
+
+## 3. Podrobný popis řešené varianty
+
+### 3.1 Prostředí
+
+| | |
+|---|---|
+| Asterisk | 22.5.2 (balíček pro Ubuntu) |
+| Systém | WSL2 (Ubuntu) na Windows |
+| SIP | PJSIP, transport UDP 5060 |
+| Klienti | Linphone, účty **101** (recepce) a **102** (volající) |
+| Soubory | `src/` — `extensions.conf`, `extensions.ael`, `extensions.lua`, `pjsip.conf`, `queues.conf`, `voicemail.conf` |
+
+### 3.2 Čísla pro volání
+
+Volá se z linky **102**. Linka 101 je člen fronty a zvedá hovory.
+
+| Číslo | Co se spustí |
+|---|---|
+| **200** | implementace v `extensions.conf` (kontext `time-routing-conf`) |
+| **210** | implementace v `extensions.ael` (kontext `time-routing-ael`) |
+| **220** | implementace v `extensions.lua` (kontext `time-routing-lua`) |
+| **201** | poslech hlasové schránky linky 101 |
+
+Vstupní kontext `time-routing` (nastavený v `pjsip.conf`) hovor jen přesměruje na správný kontext podle čísla.
+
+### 3.3 Proč mají implementace oddělené kontexty
+
+V první verzi projektu měly všechny tři implementace stejný kontext `time-routing` a extension 200. Asterisk pak při načtení hlásil `Unable to register extension '200' ... already in use` a výpis dialplanu míchal řádky z různých souborů. Každá implementace proto dostala vlastní kontext a hovor se rozděluje podle čísla.
+
+### 3.4 Logika (společná všem třem)
+
+```
+1. pokud FORCE_CLOSED = 1             -> ZAVŘENO
+2. pokud je Po–Pá 08:00–16:00         -> Queue(recepce_fronta, max 30 s)
+   - hovor vyřízen (QUEUESTATUS prázdný) -> zavěsit
+   - nikdo nezvedl                       -> ZAVŘENO
+3. ZAVŘENO: Playback(tt-monkeys) -> VoiceMail(101@default) -> Hangup
 ```
 
-## 1. Bootstrap (cca 5 min)
-VM je v laboratoři EB211 (`10.100.0.41–55`), uživatel `student` má `sudo` bez hesla.
-```bash
-ssh student@10.100.0.XX          # tvoje VM
-wget -qO setup.sh https://gitlab.vsb.cz/par0038/voip-lab/-/raw/main/setup.sh
-sudo bash setup.sh
+Proměnná `FORCE_CLOSED` je testovací přepínač pro všechny tři implementace. Vynutí stav ZAVŘENO bez úpravy souborů:
+
+```
+core set global FORCE_CLOSED 1
+core set global FORCE_CLOSED 0
 ```
 
-Skript nejprve zkontroluje, jestli na VM neběží **nativní (systémový) Asterisk** – některé VM ho mají
-předinstalovaný jako službu, která by jinak blokovala port 5060 a kolidovala s Asteriskem v kontejneru.
-Pokud ho najde, odinstaluje ho. Poté naklonuje repozitář do `/home/student/voip-lab` a spustí Asterisk
-(`docker compose up -d --build` v `T1/`). Konfigurace je v `T1/etc/`.
+Fronta (`queues.conf`) používá strategii `ringall` a člena `PJSIP/101`. Z logu je vidět, že 30 s vzniká jako dva pokusy o vyzvánění (15 s a 10 s) s krátkou pauzou mezi nimi.
 
-Ověření:
-```bash
-docker ps
-docker exec asterisk asterisk -rx "pjsip show endpoints"
-docker exec asterisk asterisk -rx "dialplan show internal"
+### 3.5 Jak je časová podmínka zapsána
+
+| Jazyk | Zápis |
+|---|---|
+| conf | `GotoIfTime(08:00-16:00,mon-fri,*,*?open:closed)` |
+| AEL | `ifTime (08:00-16:00\|mon-fri\|*\|*) { ... }` |
+| Lua | vlastní funkce `is_open()` nad `os.date("*t")` (systémový čas, stejně jako `GotoIfTime`) |
+
+Hranice 16:00 se v Lua může od `GotoIfTime` lišit o jednu minutu.
+
+### 3.6 Nasazení
+
+```
+sudo cp src/extensions.conf src/extensions.ael src/extensions.lua /etc/asterisk/
+sudo asterisk -rx "dialplan reload"
+sudo asterisk -rx "ael reload"
+sudo asterisk -rx "module reload pbx_lua.so"
 ```
 
-> 💡 Na VM je `docker compose` (s mezerou, plugin v2). `docker-compose` (s pomlčkou, v1) tu **není**.
+## 4. Srovnání jazyků (podle zkušeností z projektu)
 
-## 2. Registrace telefonu (Linphone / HW telefon)
+| Vlastnost | `extensions.conf` | `extensions.ael` | `extensions.lua` |
+|---|---|---|---|
+| Styl zápisu | sekvence priorit, návěští, `Goto` | bloky `{ }`, `if`, `ifTime` | funkce v Lua |
+| Časová podmínka | `GotoIfTime` + návěští | `ifTime` blok | vlastní kód (`os.date`) |
+| Větvení | přes návěští a skoky | strukturované `if` | běžné `if` |
+| Po kompilaci | 10 priorit (`dialplan show`) | 15 priorit, kompilátor přidal pomocné `GotoIf` a `NoOp("Finish ...")` | `dialplan show` ukáže jen `Alt. Switch => 'Lua/'` |
+| Výpis v `dialplan show` | čísla řádků zdrojového souboru | označeno `[pbx_ael]` | funkce se nevypisují |
+| Průběh v logu | priority 1, 2, 3 ... | priority 1, 2, 3 ... (vygenerované) | každá aplikace jako priorita 1 (`[200@time-routing-lua:1]`) |
+| Reload | `dialplan reload` | `ael reload` | `module reload pbx_lua.so` |
+| Závislosti | žádné | modul `pbx_ael` | modul `pbx_lua` + `switch => Lua` v `extensions.conf` |
+| Ladění | snadné, `dialplan show` odpovídá zdroji | střední, vygenerované priority se liší od zdroje | těžší, dialplan nejde vypsat |
 
-- **Username:** `1001` (druhý telefon `1002`)
-- **Password:** `voip1001` (`voip1002`)
-- **Domain / SIP server:** IP tvé VM (`ip -4 a show ens160`)
-- **Transport:** UDP
+## 5. Důkazový balíček
 
-V Linphone vypni ICE/STUN a IPv6 (Settings → Network).
+### 5.1 Repozitář
 
-Kontrola: `docker exec asterisk asterisk -rx "pjsip show contacts"` → stav `Avail`/`NonQual`.
+Průběh práce je v historii commitů tohoto repozitáře (`git log`).
 
-## 3. Hovory
-- **600** – echo test (slyšíš sám sebe, `#` ukončí)
-- **1001 ↔ 1002** – hovor mezi telefony
+### 5.2 Logy
 
-Živý log: `docker logs -f asterisk` (Ctrl+C ukončí).
+Složka [`docs/logs/`](docs/logs/):
 
-Živá konzole Asterisku (vidíš hovory v reálném čase):
-```bash
-docker exec -it asterisk asterisk -rvvvvv
-```
-Uvnitř `pjsip set logger on` zobrazí i kompletní SIP zprávy. Odpojení (`quit`/Ctrl+C) Asterisk nezastaví.
+| Soubor | Obsah | Stav |
+|---|---|---|
+| [`dialplan_conf.log`](docs/logs/dialplan_conf.log) | `dialplan show time-routing-conf` | ✅ |
+| [`dialplan_ael.log`](docs/logs/dialplan_ael.log) | `dialplan show time-routing-ael` | ✅ |
+| [`dialplan_lua.log`](docs/logs/dialplan_lua.log) | `dialplan show time-routing-lua` (u Lua je vidět jen `Alt. Switch => 'Lua/'`, funkce se nevypisují) | ✅ |
+| [`test_conf_open_noanswer.log`](docs/logs/test_conf_open_noanswer.log) | hovor na 200, OTEVŘENO, nikdo nezvedl: fronta, `tt-monkeys`, voicemail | ✅ |
+| [`test_ael_open_noanswer.log`](docs/logs/test_ael_open_noanswer.log) | hovor na 210, OTEVŘENO, nikdo nezvedl: fronta, `tt-monkeys`, voicemail | ✅ |
+| [`test_lua_open_noanswer.log`](docs/logs/test_lua_open_noanswer.log) | hovor na 220, OTEVŘENO, nikdo nezvedl: fronta, `tt-monkeys`, voicemail | ✅ |
+| `test_conf_open_answered.log`, `test_ael_open_answered.log`, `test_lua_open_answered.log` | OTEVŘENO, 101 zvedne | ⬜ TODO |
+| `test_conf_closed.log`, `test_ael_closed.log`, `test_lua_closed.log` | ZAVŘENO (`FORCE_CLOSED 1`) | ⬜ TODO |
 
-Rychlý živý pohled na SIP: `sngrep -d ens160 port 5060` (Enter = flow diagram, F2 = uložit, q = konec).
+### 5.3 Tabulka testů
 
-## 4. Zachycení a analýza ve Wiresharku
+Volá se z linky 102. ✅ = doloženo logem, ⬜ = zbývá otestovat.
 
-### 4.1 Zachycení na VM (tcpdump)
-```bash
-sudo tcpdump -i ens160 -n -w /home/student/t1_call.pcap 'port 5060 or udp portrange 10000-10100'
-```
-- `-i ens160` – síťové rozhraní VM
-- `-n` – nepřekládat IP na hostname (rychlejší, žádné zbytečné DNS dotazy)
-- `-w …` – zapisuj do souboru (binární pcap) místo výpisu na obrazovku
-- filtr `port 5060 or udp portrange 10000-10100` – jen SIP signalizace a RTP/RTCP
+| Scénář | 200 (conf) | 210 (AEL) | 220 (Lua) |
+|---|---|---|---|
+| OTEVŘENO, nikdo nezvedne → hláška + voicemail | ✅ | ✅ | ✅ |
+| OTEVŘENO, 101 zvedne → hovor se spojí, po zavěšení bez hlášky | ⬜ | ⬜ | ⬜ |
+| ZAVŘENO (`FORCE_CLOSED 1`) → hláška + voicemail | ⬜ | ⬜ | ⬜ |
 
-Během záznamu: přepni telefon offline→online (REGISTER), zavolej **600**, ~10 s hovor, zavěs. Ukonči **Ctrl+C**
-(vypíše `N packets captured`, `0 packets dropped by kernel`).
+### 5.4 Demo video
 
-Kontrola:
-```bash
-ls -la /home/student/t1_call.pcap
-tcpdump -n -r /home/student/t1_call.pcap | grep -c SIP
-```
+⬜ TODO: odkaz na video (max. 3 minuty).
 
-### 4.2 Kopírování na PC (scp)
-Z **vlastního PC** (ne z VM), `4X` = číslo tvé VM:
-```bash
-scp student@10.100.0.XX:/home/student/t1_call.pcap .
-```
-Soubor se uloží do aktuálního adresáře (ve Windows PowerShellu typicky `C:\Users\<jméno>\`).
+## 6. Vlastní názor a přínos
 
-Pokud nejsi fyzicky v EB211 (mimo laboratoř, ale ve VŠB síti / VPN), jde to přes port-forward:
-```bash
-scp -P XX22 student@158.196.244.134:/home/student/t1_call.pcap .
-```
-kde `XX` jsou poslední dvě číslice tvé VM (např. VM `.41` → port `4122`).
+*(Tuto sekci uprav vlastními slovy podle toho, jak to vidíš ty.)*
 
-Alternativa – **WinSCP**: protokol SFTP, Host `10.100.0.XX` (nebo `158.196.244.134` s portem `XX22` mimo laboratoř),
-uživatel/heslo `student`/`student`.
+- Pro jednoduchou logiku jako je tato je nejpřímočařejší **`extensions.conf`**: žádné závislosti a výpis dialplanu odpovídá zdroji. Při složitějším větvení ale roste množství návěští a skoků.
+- **AEL** je čitelnější díky blokům a `if`/`ifTime`. Je ale nutné počítat s tím, že kompilátor generuje vlastní priority (15 místo 10), takže výpis v CLI nesedí na zdroj řádek po řádku.
+- **Lua** nabízí nejvíc volnosti (vlastní funkce, běžný jazyk), ale hůř se ladí: `dialplan show` funkce nevypíše a v logu je každá aplikace jako priorita 1. Vyžaduje také modul `pbx_lua` a `switch => Lua`.
+- Praktickým přínosem projektu je **testovací přepínač `FORCE_CLOSED`**, který umožňuje ověřit větev ZAVŘENO bez úpravy souborů a bez čekání na konec pracovní doby, a **dispatcher** (200/210/220), který dovoluje porovnat všechny tři implementace na stejné ústředně.
 
-### 4.3 Wireshark
-- Filtr `sip` – signalizace; `sip || rtp` – všechno; `sip.CSeq.method == "INVITE"`.
-- **Telephony → VoIP Calls** → vyber hovor → **Flow Sequence** (ladder diagram).
-- **Telephony → RTP → RTP Streams** → Analyze (loss, jitter, delta) → Play Streams (přehraje hovor).
-- **Telephony → SIP Flows** / **SIP Statistics** – počty zpráv podle metody/odpovědi.
-- U REGISTER si všimni `WWW-Authenticate` (401) a `Authorization` (Digest).
+## 7. Závěr
 
-Alternativa bez kopírování: `sngrep -I /home/student/t1_call.pcap` přímo na VM.
+Ve všech třech dialplan jazycích byla implementována stejná funkce: časově podmíněné směrování s frontou a hlasovou schránkou. Po oddělení kontextů fungují všechny tři implementace vedle sebe a scénář „OTEVŘENO, nikdo nezvedne" je doložen logem pro všechny z nich. Zbývající scénáře jsou uvedeny v tabulce testů.
 
-### 4.4 Otázky k záznamu
+Z porovnání vyplývá, že volba jazyka záleží hlavně na složitosti logiky a na tom, jak snadno má být dialplan ladit a udržovat.
 
-Průběh registrace, na který se ptá otázka 1:
+## 8. Reference
 
-```mermaid
-sequenceDiagram
-    participant C as SIP klient (1001)
-    participant P as Asterisk (PBX)
-    C->>P: REGISTER
-    P-->>C: 401 Unauthorized (WWW-Authenticate)
-    C->>P: REGISTER (Authorization)
-    P-->>C: 200 OK (REGISTER)
-```
-
-1. Kolik zpráv tvoří úspěšnou registraci? Proč je první odpověď 401?
-2. Který kodek se použil a proč ne opus? (→ `allow=` v `etc/pjsip.conf`)
-3. Na jakém UDP portu teče RTP ze strany Asterisku a ze strany telefonu? Kde jsou tyto porty v SDP?
-4. Proč při hovoru na 600 chybí 180 Ringing? Porovnej s hovorem 1001 ↔ 1002.
-5. Která zpráva ukončuje hovor a kdo ji poslal?
-6. Co znamená `rport` / `received` ve Via hlavičce odpovědi?
-
-## 5. Úkoly
-Konfigurační soubory upravuješ na VM v `/home/student/voip-lab/T1/etc/` (`nano pjsip.conf`).
-
-1. Přidej endpoint **1003** do `etc/pjsip.conf` (podle vzoru 1001) a zaregistruj třetí telefon.
-2. Přidej do `etc/extensions.conf` klapku **601**, která přehraje `hello-world` a zavěsí.
-3. Aplikuj změny: `docker exec asterisk asterisk -rx "core reload"` a ověř funkčnost.
-4. Zachyť hovor **1001 ↔ 1002** postupem ze sekce 4, otevři ho ve Wiresharku a odpověz na otázky 4.4.
-
-## Poznámky
-- Po restartu kontejneru (`cd /home/student/voip-lab/T1 && docker compose restart`) se telefon musí znovu
-  zaregistrovat – chvíli počkej nebo přepni účet offline/online.
-- Konfigurace je v `etc/` a mountuje se do `/etc/asterisk` v kontejneru – edituj soubory na VM (`nano`),
-  ne v kontejneru.
-- HW telefon si nastavení (SIP server, účet) pamatuje i po vypnutí – pokud sedíš u telefonu, který už byl
-  na této VM dřív nastaven, může se zaregistrovat automaticky. Vždy si to ověř (`pjsip show contacts`),
-  neber to jako samozřejmost.
-- `.pcap` soubory jsou v `.gitignore` – do repozitáře se necommitují.
+1. Asterisk Documentation: Dialplan, Asterisk Extension Language (AEL) a aplikace `GotoIfTime`, `Queue`, `VoiceMail`, `VoiceMailMain`. https://docs.asterisk.org
+2. Asterisk Documentation: Lua dialplan (modul `pbx_lua`). https://docs.asterisk.org
+3. Zadání semestrálního projektu VoIP I, FEI VŠB-TU Ostrava.
