@@ -1,0 +1,23 @@
+total 2524
+-rw-rw-rw- 1 asterisk asterisk    280 Dec  4 11:28 msg0000.txt
+-rw-r--r-- 1 asterisk asterisk 215084 Dec  4 11:28 msg0000.wav
+-rw-rw-rw- 1 asterisk asterisk    279 Dec  4 11:28 msg0001.txt
+-rw-r--r-- 1 asterisk asterisk 138924 Dec  4 11:28 msg0001.wav
+-rw-rw-rw- 1 asterisk asterisk    279 Dec  4 11:32 msg0002.txt
+-rw-r--r-- 1 asterisk asterisk 110444 Dec  4 11:32 msg0002.wav
+-rw-rw-rw- 1 asterisk asterisk    277 Dec  4 13:06 msg0003.txt
+-rw-r--r-- 1 asterisk asterisk 945644 Dec  4 13:06 msg0003.wav
+-rw-rw-rw- 1 asterisk asterisk    276 Dec  4 13:07 msg0004.txt
+-rw-r--r-- 1 asterisk asterisk  68524 Dec  4 13:07 msg0004.wav
+-rw-rw-rw- 1 asterisk asterisk    276 Dec  4 13:42 msg0005.txt
+-rw-r--r-- 1 asterisk asterisk  42924 Dec  4 13:42 msg0005.wav
+-rw-rw-rw- 1 asterisk asterisk    277 Dec  4 13:45 msg0006.txt
+-rw-r--r-- 1 asterisk asterisk 622124 Dec  4 13:45 msg0006.wav
+-rw-rw-rw- 1 asterisk asterisk    275 Dec  4 13:47 msg0007.txt
+-rw-r--r-- 1 asterisk asterisk  70444 Dec  4 13:47 msg0007.wav
+-rw-rw-rw- 1 asterisk asterisk    275 Dec  4 14:45 msg0008.txt
+-rw-r--r-- 1 asterisk asterisk 144684 Dec  4 14:45 msg0008.wav
+-rw-rw-rw- 1 asterisk asterisk    276 Dec  4 14:46 msg0009.txt
+-rw-r--r-- 1 asterisk asterisk 111084 Dec  4 14:46 msg0009.wav
+-rw-rw-rw- 1 asterisk asterisk    275 Dec  4 14:46 msg0010.txt
+-rw-r--r-- 1 asterisk asterisk  51884 Dec  4 14:46 msg0010.wav
